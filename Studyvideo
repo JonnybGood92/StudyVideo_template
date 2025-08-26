@@ -1,0 +1,40 @@
+@"
+import os
+import win32com.client
+
+ppt_dir = r"./Slides"
+audio_dir = r"./Audio"
+output_dir = r"./Videos"
+
+videos = [
+    ("Ch1-4.pptx", "Ch1-4.mp3", "1_Ch1-4.mp4"),
+    ("Ch5-8.pptx", "Ch5-8.mp3", "2_Ch5-8.mp4"),
+    ("Ch9-12.pptx", "Ch9-12.mp3", "3_Ch9-12.mp4"),
+    ("Ch13-15.pptx", "Ch13-15.mp3", "4_Ch13-15.mp4"),
+    ("Ch16-17.pptx", "Ch16-17.mp3", "5_Ch16-17.mp4"),
+]
+
+os.makedirs(output_dir, exist_ok=True)
+ppt_app = win32com.client.Dispatch("PowerPoint.Application")
+ppt_app.Visible = True
+
+for ppt_file, audio_file, output_file in videos:
+    ppt_path = os.path.join(ppt_dir, ppt_file)
+    audio_path = os.path.join(audio_dir, audio_file)
+    export_path = os.path.join(output_dir, output_file)
+
+    print(f"Processing: {ppt_file}")
+    presentation = ppt_app.Presentations.Open(os.path.abspath(ppt_path))
+
+    slide = presentation.Slides[0]
+    shape = slide.Shapes.AddMediaObject2(os.path.abspath(audio_path), False, True, 0, 0, 10, 10)
+    shape.AnimationSettings.PlaySettings.PlayOnEntry = True
+    shape.AnimationSettings.PlaySettings.HideWhileNotPlaying = True
+    shape.AnimationSettings.PlaySettings.LoopUntilStopped = False
+
+    presentation.CreateVideo(os.path.abspath(export_path), UseTimingsAndNarrations=True)
+    presentation.Close()
+
+ppt_app.Quit()
+print("✅ All videos exported successfully!")
+"@ | Out-File -FilePath AutomationScript.py -Encoding utf8
